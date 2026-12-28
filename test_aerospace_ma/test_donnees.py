@@ -44,6 +44,11 @@ def dossier(tmp_path: Path) -> Path:
     return tmp_path
 
 
+def fiche(dossier: Path, identifiant: str) -> dict:
+    """Charge le dossier et renvoie une entreprise sous forme de dictionnaire."""
+    return charger_donnees(dossier).entreprises.to_dict("index")[identifiant]
+
+
 @pytest.mark.parametrize(
     "texte,attendu",
     [
@@ -88,7 +93,7 @@ def test_charger_fusionne_les_doublons(dossier: Path):
 
 
 def test_newdata_corrige_et_les_vides_sont_completes(dossier: Path):
-    gamma = charger_donnees(dossier).entreprises.loc["GAMMA VOLO"]
+    gamma = fiche(dossier, "GAMMA VOLO")
     assert not gamma["cible"]
     assert pd.isna(gamma["annee_operation"])
     assert gamma["chiffre_affaires"] == 7
@@ -96,7 +101,7 @@ def test_newdata_corrige_et_les_vides_sont_completes(dossier: Path):
 
 
 def test_cible_ville_et_province(dossier: Path):
-    beta = charger_donnees(dossier).entreprises.loc["BETA SPAZIO"]
+    beta = fiche(dossier, "BETA SPAZIO")
     assert beta["cible"]
     assert beta["annee_operation"] == 2021
     assert (beta["ville"], beta["province"]) == ("Roma", "RM")
