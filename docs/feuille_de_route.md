@@ -5,7 +5,8 @@ Une étape par jour. Chaque étape est testée avant de passer à la suivante.
 | Jour | Étape | Exigences | État |
 | --- | --- | --- | --- |
 | Lun. 28/12 | Socle du projet, fenêtre à trois onglets | E1 | Fait |
-| Mar. 29/12 | Lecture des CSV, séparation indicateur / année, données fictives de test | base | À faire |
+| Lun. 28/12 | Lecture des CSV, indicateurs par année, première liste | base, E6 (début) | Fait |
+| Mar. 29/12 | Table locale ville / coordonnées / région, contrôle des doublons | E2, E7 (préparation) | À faire |
 | Mer. 30/12 | Indicateurs dérivés et filtres, sans interface | E7, E12, E13, E14 | À faire |
 | Jeu. 31/12 | Onglet Entreprises : liste triable, filtres, graphiques | E6, E7, E8 | À faire |
 | Ven. 01/01 | Onglet Carte : bulles, curseur d'année, recherche, classement | E2, E3, E4, E5 | À faire |
@@ -21,3 +22,14 @@ Une étape par jour. Chaque étape est testée avant de passer à la suivante.
   fonctions testables sans ouvrir la fenêtre.
 - **Données hors du dépôt** : le dépôt est public, les CSV DeepTree restent dans
   `data/`, ignoré par Git. Les tests utilisent des entreprises fictives.
+
+## Règles de lecture des données
+
+- Séparateur et encodage détectés pour chaque fichier. Les pourcentages sont stockés
+  en fractions (`9,10%` devient `0.091`).
+- Une entreprise est une cible si la base le déclare ou si une année d'opération est
+  renseignée, comme dans le modèle d'origine.
+- Doublons réunis par nom normalisé : `Newdata` corrige les autres fichiers, puis une
+  ligne « cible » l'emporte. Les lignes sans nom sont ignorées.
+- À vérifier : 11 noms correspondent à plusieurs numéros de TVA et sont aujourd'hui
+  réunis en une seule entreprise.
