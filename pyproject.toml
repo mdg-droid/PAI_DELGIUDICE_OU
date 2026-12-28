@@ -1,24 +1,22 @@
 [project]
-name = "templates_pai"
+name = "aerospace_ma"
 version = "0.1.0"
-description = ""
+description = "Exploration et score de rachat des entreprises aérospatiales italiennes"
 
 authors = [
-    { name = "Mohan DEL GIUDICE"},
-    
+    { name = "Mohan DEL GIUDICE" },
+    { name = "Yangxufeng OU" },
 ]
 requires-python = ">=3.10, <3.14"
 readme = "README.md"
 dependencies = [
     "pandas[parquet]>=2,<3",
     "nicegui[native]>=2,<3",
-    "pyside6"
 ]
 
 
 [project.scripts]
-main_ng = "templates_pai.main_nicegui:run"
-main_qt = "templates_pai.main_qt:run"
+aerospace-ma = "aerospace_ma.main:run"
 
 [dependency-groups]
 test = [
@@ -47,10 +45,10 @@ default-groups = [
 ]
 
 [tool.hatch.build.targets.sdist]
-include = ["templates_pai"]
+include = ["aerospace_ma"]
 
 [tool.hatch.build.targets.wheel]
-include = ["templates_pai"]
+include = ["aerospace_ma"]
 
 [build-system]
 requires = ["hatchling"]
@@ -67,7 +65,7 @@ check-yield-types = false
 [tool.pytest.ini_options]
 doctest_optionflags = ["NORMALIZE_WHITESPACE", "ELLIPSIS"]
 addopts = "--import-mode=importlib --doctest-modules"
-testpaths = ["test_templates_pai", "templates_pai"]
+testpaths = ["test_aerospace_ma", "aerospace_ma"]
 
 [tool.coverage.run]
-source = ["templates_pai"]
+source = ["aerospace_ma"]
