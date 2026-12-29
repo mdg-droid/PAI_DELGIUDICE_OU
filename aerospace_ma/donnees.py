@@ -12,6 +12,8 @@ from pathlib import Path
 
 import pandas as pd
 
+from aerospace_ma.villes import localiser
+
 DOSSIER_DONNEES = Path("data")
 
 ENCODAGES = ("utf-8-sig", "cp1252", "latin-1")
@@ -105,7 +107,7 @@ def extraire_annees(textes: pd.Series) -> pd.Series:
 
 
 def normaliser_nom(nom: str) -> str:
-    """Réduit un nom d'entreprise à une forme comparable, utilisée comme identifiant.
+    """Réduit un nom d'entreprise à une forme comparable.
 
     Args:
         nom: nom écrit dans la base.
@@ -120,6 +122,46 @@ def normaliser_nom(nom: str) -> str:
     return " ".join(re.sub(r"[^A-Z0-9]", " ", nom.upper()).split())
 
 
+def identifier(noms: pd.Series, numeros_tva: pd.Series) -> pd.Series:
+    """Donne à chaque ligne l'identifiant de son entreprise.
+
+    Le numéro de TVA est préféré au nom, car deux sociétés différentes peuvent porter
+    le même nom. Le nom normalisé ne sert que si le numéro manque.
+
+    Args:
+        noms: noms des entreprises.
+        numeros_tva: numéros de TVA, avec ou sans le préfixe ``IT``.
+
+    Examples:
+        >>> noms = pd.Series(["Alfa S.r.l.", "Alfa srl", "Beta"])
+        >>> numeros = pd.Series(["IT00000000001", "00000000001", None])
+        >>> identifier(noms, numeros).tolist()
+        ['00000000001', '00000000001', 'BETA']
+
+    Returns:
+        Les identifiants, avec le même index.
+    """
+    numeros = numeros_tva.astype("string").str.extract(r"(\d{11})\s*$", expand=False)
+    return numeros.fillna(noms.map(normaliser_nom).astype("string"))
+
+
+def trouver_homonymes(entreprises: pd.DataFrame) -> pd.DataFrame:
+    """Liste les entreprises différentes qui portent le même nom.
+
+    Dans la base, le statut de cible semble avoir été reporté d'après le nom : quand
+    deux homonymes sont tous deux déclarés cibles, un seul l'est peut-être vraiment.
+
+    Args:
+        entreprises: tableau ``entreprises`` de :class:`Donnees`.
+
+    Returns:
+        Les lignes concernées, triées par nom.
+    """
+    noms = entreprises["nom"].map(normaliser_nom)
+    ordre = noms[noms.duplicated(keep=False)].sort_values(kind="stable").index
+    return entreprises.loc[ordre]
+
+
 def _premiere_colonne(brut: pd.DataFrame, candidates: tuple[str, ...]) -> pd.Series:
     """Renvoie la colonne dont le nom figure parmi les candidates, vide sinon."""
     for colonne in brut.columns:
@@ -131,7 +173,7 @@ def _premiere_colonne(brut: pd.DataFrame, candidates: tuple[str, ...]) -> pd.Ser
 def _uniformiser(brut: pd.DataFrame, prioritaire: bool) -> pd.DataFrame:
     """Ajoute à un fichier brut les colonnes communes à tous les fichiers."""
     brut = brut[brut["NAME"].notna()].copy()
-    brut["id"] = brut["NAME"].map(normaliser_nom)
+    brut["id"] = identifier(brut["NAME"], _premiere_colonne(brut, ("vat number",)))
     brut["annee_operation"] = extraire_annees(
         _premiere_colonne(brut, COLONNES_ANNEE_OPERATION)
     )
@@ -188,7 +230,8 @@ def derniere_valeur(indicateurs: pd.DataFrame, indicateur: str) -> pd.Series:
 def charger_donnees(dossier: Path = DOSSIER_DONNEES) -> Donnees:
     """Charge et fusionne tous les CSV d'un dossier.
 
-    Une entreprise présente plusieurs fois ne donne qu'une ligne. Les fichiers
+    Une entreprise présente plusieurs fois (même numéro de TVA) ne donne qu'une ligne et
+    reçoit la position de sa ville. Les fichiers
     ``Newdata`` corrigent les autres, puis une ligne marquée comme cible l'emporte ;
     les champs vides sont complétés par les doublons.
 
@@ -216,13 +259,19 @@ def charger_donnees(dossier: Path = DOSSIER_DONNEES) -> Donnees:
     ).drop(columns="prioritaire")
     fusion = brut.groupby("id", sort=True).first()
 
-    lieu = fusion["CITY"].astype("string").str.extract(r"^(.*?)\s*(?:\((\w{2})\))?$")
+    villes = fusion["CITY"].astype("string")
+    villes = villes.where(villes != "n.a.")
+    lieux = villes.str.extract(r"^(?P<ville>.*?)\s*(?:\((?P<province>\w{2})\))?$")
+    positions = localiser(lieux)
     indicateurs = extraire_indicateurs(fusion.reset_index())
     entreprises = pd.DataFrame(
         {
             "nom": fusion["NAME"],
-            "ville": lieu[0],
-            "province": lieu[1],
+            "ville": lieux["ville"],
+            "province": positions["province"],
+            "region": positions["region"],
+            "latitude": positions["latitude"],
+            "longitude": positions["longitude"],
             "description": fusion["DESCRIPTION"],
             "cible": fusion["cible"].astype(bool),
             "annee_operation": fusion["annee_operation"].where(fusion["cible"]),

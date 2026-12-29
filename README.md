@@ -22,6 +22,9 @@ uv run python aerospace_ma/main.py
 
 Les CSV DeepTree se placent dans le dossier `data/`. Ils ne sont pas publiés.
 
+La table des communes `aerospace_ma/villes.csv` vient de l'ISTAT (CC BY 3.0 IT) et de
+[GeoNames](https://www.geonames.org) (CC BY 4.0).
+
 ## Développement
 
 ```bash

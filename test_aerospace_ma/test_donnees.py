@@ -11,9 +11,10 @@ from aerospace_ma.donnees import (
     derniere_valeur,
     extraire_annees,
     lire_csv,
+    trouver_homonymes,
 )
 
-ENTETE = "NAME;CITY;DESCRIPTION;{cible};{annee};REVENUES 2022;REVENUES 2023"
+ENTETE = "NAME;VAT NUMBER;CITY;DESCRIPTION;{cible};{annee};REVENUES 2022;REVENUES 2023"
 
 
 @pytest.fixture
@@ -23,10 +24,10 @@ def dossier(tmp_path: Path) -> Path:
         "\n".join(
             [
                 ENTETE.format(cible="M&A Target", annee="Year of acquisation/merger"),
-                "Alfa Aero S.p.A.;Torino (TO);Moteurs;0;0;€1 000,00;€2 500,50",
-                "Beta Spazio;Roma (RM);Satellites;1;November 2021;€10,00;n.a.",
-                "Gamma Volo;Bari (BA);Città;1;2019;n.a.;n.a.",
-                ";Milano (MI);Sans nom;0;0;€1,00;€1,00",
+                "Alfa Aero S.p.A.;00000000001;Torino (TO);Moteurs;0;0;€1 000,00;€2 500,50",
+                "Beta Spazio;00000000002;Roma (RM);Satellites;1;November 2021;€10,00;n.a.",
+                "Gamma Volo;00000000003;Bari (BA);Città;1;2019;n.a.;n.a.",
+                ";00000000009;Milano (MI);Sans nom;0;0;€1,00;€1,00",
             ]
         ),
         encoding="cp1252",
@@ -35,8 +36,10 @@ def dossier(tmp_path: Path) -> Path:
         "\n".join(
             [
                 ENTETE.format(cible="Target M&A", annee="Year of acquisition/merger"),
-                "ALFA AERO SPA;Torino (TO);Moteurs;0;0;€1,00;€1,00",
-                "Gamma volo;Bari (BA);;0;0;€7,00;n.a.",
+                "ALFA AERO SPA;IT00000000001;Torino (TO);Moteurs;0;0;€1,00;€1,00",
+                "Gamma volo;00000000003;Bari (BA);;0;0;€7,00;n.a.",
+                "BETA SPAZIO;00000000004;Pesaro (PS);Drones;1;2021;€3,00;n.a.",
+                "Delta;;n.a.;;0;0;n.a.;n.a.",
             ]
         ),
         encoding="utf-8-sig",
@@ -85,15 +88,16 @@ def test_lire_csv_detecte_le_separateur(tmp_path: Path, separateur: str):
 def test_charger_fusionne_les_doublons(dossier: Path):
     entreprises = charger_donnees(dossier).entreprises
     assert entreprises.index.tolist() == [
-        "ALFA AERO S P A",
-        "ALFA AERO SPA",
-        "BETA SPAZIO",
-        "GAMMA VOLO",
+        "00000000001",
+        "00000000002",
+        "00000000003",
+        "00000000004",
+        "DELTA",
     ]
 
 
 def test_newdata_corrige_et_les_vides_sont_completes(dossier: Path):
-    gamma = fiche(dossier, "GAMMA VOLO")
+    gamma = fiche(dossier, "00000000003")
     assert not gamma["cible"]
     assert pd.isna(gamma["annee_operation"])
     assert gamma["chiffre_affaires"] == 7
@@ -101,16 +105,29 @@ def test_newdata_corrige_et_les_vides_sont_completes(dossier: Path):
 
 
 def test_cible_ville_et_province(dossier: Path):
-    beta = fiche(dossier, "BETA SPAZIO")
+    beta = fiche(dossier, "00000000002")
     assert beta["cible"]
     assert beta["annee_operation"] == 2021
     assert (beta["ville"], beta["province"]) == ("Roma", "RM")
 
 
+def test_homonymes_restent_deux_entreprises(dossier: Path):
+    homonymes = trouver_homonymes(charger_donnees(dossier).entreprises)
+    assert homonymes.index.tolist() == ["00000000002", "00000000004"]
+    assert homonymes["ville"].tolist() == ["Roma", "Pesaro"]
+
+
+def test_positions(dossier: Path):
+    assert fiche(dossier, "00000000002")["region"] == "Lazio"
+    assert fiche(dossier, "00000000004")["province"] == "PU"
+    delta = fiche(dossier, "DELTA")
+    assert pd.isna(delta["ville"]) and pd.isna(delta["latitude"])
+
+
 def test_derniere_valeur(dossier: Path):
     chiffres = derniere_valeur(charger_donnees(dossier).indicateurs, "REVENUES")
-    assert chiffres["ALFA AERO S P A"] == 2500.5
-    assert chiffres["BETA SPAZIO"] == 10
+    assert chiffres["00000000001"] == 1
+    assert chiffres["00000000002"] == 10
 
 
 def test_dossier_vide(tmp_path: Path):

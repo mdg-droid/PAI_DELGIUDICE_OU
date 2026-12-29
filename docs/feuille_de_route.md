@@ -6,7 +6,7 @@ Une étape par jour. Chaque étape est testée avant de passer à la suivante.
 | --- | --- | --- | --- |
 | Lun. 28/12 | Socle du projet, fenêtre à trois onglets | E1 | Fait |
 | Lun. 28/12 | Lecture des CSV, indicateurs par année, première liste | base, E6 (début) | Fait |
-| Mar. 29/12 | Table locale ville / coordonnées / région, contrôle des doublons | E2, E7 (préparation) | À faire |
+| Mar. 29/12 | Table locale ville / coordonnées / région, contrôle des doublons | E2, E7 (préparation) | Fait |
 | Mer. 30/12 | Indicateurs dérivés et filtres, sans interface | E7, E12, E13, E14 | À faire |
 | Jeu. 31/12 | Onglet Entreprises : liste triable, filtres, graphiques | E6, E7, E8 | À faire |
 | Ven. 01/01 | Onglet Carte : bulles, curseur d'année, recherche, classement | E2, E3, E4, E5 | À faire |
@@ -29,7 +29,22 @@ Une étape par jour. Chaque étape est testée avant de passer à la suivante.
   en fractions (`9,10%` devient `0.091`).
 - Une entreprise est une cible si la base le déclare ou si une année d'opération est
   renseignée, comme dans le modèle d'origine.
-- Doublons réunis par nom normalisé : `Newdata` corrige les autres fichiers, puis une
-  ligne « cible » l'emporte. Les lignes sans nom sont ignorées.
-- À vérifier : 11 noms correspondent à plusieurs numéros de TVA et sont aujourd'hui
-  réunis en une seule entreprise.
+- Une entreprise est identifiée par son numéro de TVA, ou par son nom normalisé si le
+  numéro manque. Doublons : `Newdata` corrige les autres fichiers, puis une ligne
+  « cible » l'emporte. Les lignes sans nom sont ignorées.
+- Dix noms désignent chacun deux sociétés différentes, dans deux villes différentes.
+  Elles sont séparées depuis le 29/12. Pour sept de ces noms, les deux sociétés sont
+  déclarées cibles la même année : le statut a sans doute été reporté d'après le nom.
+  À vérifier à la main, avec `trouver_homonymes`, avant d'entraîner les modèles.
+
+## Table des villes
+
+- `aerospace_ma/villes.csv` couvre toutes les communes italiennes : aucun service
+  externe n'est appelé et aucune donnée DeepTree n'y figure.
+- Communes, provinces et régions : ISTAT, licence CC BY 3.0 IT, via
+  [comuni-json](https://github.com/matteocontrini/comuni-json) (découpage de 2020).
+- Coordonnées : [GeoNames](https://www.geonames.org), licence CC BY 4.0, via le package
+  `geonamescache`. Elles sont arrondies à quatre décimales.
+- La table se reconstruit avec `outils/construire_villes.py`. Il reste 264 petites
+  communes sans coordonnées, dont aucune n'apparaît dans la base.
+- Une commune issue d'une fusion est placée sur sa localité principale.
