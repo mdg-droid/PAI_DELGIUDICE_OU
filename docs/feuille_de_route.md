@@ -7,7 +7,7 @@ Une étape par jour. Chaque étape est testée avant de passer à la suivante.
 | Lun. 28/12 | Socle du projet, fenêtre à trois onglets | E1 | Fait |
 | Lun. 28/12 | Lecture des CSV, indicateurs par année, première liste | base, E6 (début) | Fait |
 | Mar. 29/12 | Table locale ville / coordonnées / région, contrôle des doublons | E2, E7 (préparation) | Fait |
-| Mer. 30/12 | Indicateurs dérivés et filtres, sans interface | E7, E12, E13, E14 | À faire |
+| Mer. 30/12 | Indicateurs dérivés et filtres, sans interface | E7, E12, E13, E14 | Fait |
 | Jeu. 31/12 | Onglet Entreprises : liste triable, filtres, graphiques | E6, E7, E8 | À faire |
 | Ven. 01/01 | Onglet Carte : bulles, curseur d'année, recherche, classement | E2, E3, E4, E5 | À faire |
 | Sam. 02/01 | Onglet Modèle : régression logistique, XGBoost, courbes, saisie | E9, E10 | À faire |
@@ -36,6 +36,18 @@ Une étape par jour. Chaque étape est testée avant de passer à la suivante.
   Elles sont séparées depuis le 29/12. Pour sept de ces noms, les deux sociétés sont
   déclarées cibles la même année : le statut a sans doute été reporté d'après le nom.
   À vérifier à la main, avec `trouver_homonymes`, avant d'entraîner les modèles.
+
+## Indicateurs et filtres
+
+- Les indicateurs affichés viennent de la dernière année où le chiffre d'affaires est
+  connu. La croissance compare avec l'année juste précédente.
+- La marge d'EBITDA est celle de la base, rapportée aux produits d'exploitation.
+- La dette nette sur EBITDA est vide si l'EBITDA est négatif ou nul.
+- Tranches de taille : seuils de chiffre d'affaires de la définition européenne des PME
+  (2, 10 et 50 M€).
+- Le filtre par année porte sur l'année de l'opération. Une valeur inconnue est écartée
+  dès qu'un critère porte sur sa colonne.
+- Les bornes sur le score (E12) fonctionneront dès que la colonne du score existera.
 
 ## Table des villes
 

@@ -12,6 +12,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from aerospace_ma.indicateurs import calculer_indicateurs
 from aerospace_ma.villes import localiser
 
 DOSSIER_DONNEES = Path("data")
@@ -213,20 +214,6 @@ def extraire_indicateurs(brut: pd.DataFrame) -> pd.DataFrame:
     )
 
 
-def derniere_valeur(indicateurs: pd.DataFrame, indicateur: str) -> pd.Series:
-    """Donne la valeur la plus récente d'un indicateur pour chaque entreprise.
-
-    Args:
-        indicateurs: tableau ``indicateurs`` de :class:`Donnees`.
-        indicateur: nom de l'indicateur, par exemple ``REVENUES``.
-
-    Returns:
-        Les valeurs, indexées par identifiant d'entreprise.
-    """
-    choisis = indicateurs[indicateurs["indicateur"] == indicateur]
-    return choisis.sort_values("annee").groupby("id")["valeur"].last()
-
-
 def charger_donnees(dossier: Path = DOSSIER_DONNEES) -> Donnees:
     """Charge et fusionne tous les CSV d'un dossier.
 
@@ -275,8 +262,8 @@ def charger_donnees(dossier: Path = DOSSIER_DONNEES) -> Donnees:
             "description": fusion["DESCRIPTION"],
             "cible": fusion["cible"].astype(bool),
             "annee_operation": fusion["annee_operation"].where(fusion["cible"]),
-            "chiffre_affaires": derniere_valeur(indicateurs, "REVENUES"),
         },
         index=fusion.index,
     )
+    entreprises = entreprises.join(calculer_indicateurs(indicateurs))
     return Donnees(entreprises, indicateurs)

@@ -8,7 +8,6 @@ import pytest
 from aerospace_ma.donnees import (
     charger_donnees,
     convertir_nombres,
-    derniere_valeur,
     extraire_annees,
     lire_csv,
     trouver_homonymes,
@@ -122,12 +121,6 @@ def test_positions(dossier: Path):
     assert fiche(dossier, "00000000004")["province"] == "PU"
     delta = fiche(dossier, "DELTA")
     assert pd.isna(delta["ville"]) and pd.isna(delta["latitude"])
-
-
-def test_derniere_valeur(dossier: Path):
-    chiffres = derniere_valeur(charger_donnees(dossier).indicateurs, "REVENUES")
-    assert chiffres["00000000001"] == 1
-    assert chiffres["00000000002"] == 10
 
 
 def test_dossier_vide(tmp_path: Path):
