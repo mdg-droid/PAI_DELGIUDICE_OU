@@ -8,7 +8,7 @@ Une étape par jour. Chaque étape est testée avant de passer à la suivante.
 | Lun. 28/12 | Lecture des CSV, indicateurs par année, première liste | base, E6 (début) | Fait |
 | Mar. 29/12 | Table locale ville / coordonnées / région, contrôle des doublons | E2, E7 (préparation) | Fait |
 | Mer. 30/12 | Indicateurs dérivés et filtres, sans interface | E7, E12, E13, E14 | Fait |
-| Jeu. 31/12 | Onglet Entreprises : liste triable, filtres, graphiques | E6, E7, E8 | À faire |
+| Jeu. 31/12 | Onglet Entreprises : liste triable, filtres, graphiques | E6, E7, E8 | Fait, sauf le score |
 | Ven. 01/01 | Onglet Carte : bulles, curseur d'année, recherche, classement | E2, E3, E4, E5 | À faire |
 | Sam. 02/01 | Onglet Modèle : régression logistique, XGBoost, courbes, saisie | E9, E10 | À faire |
 | Dim. 03/01 | Score dans la liste et la carte, explications SHAP | E2, E4, E6, E8, E11 | À faire |
@@ -48,6 +48,15 @@ Une étape par jour. Chaque étape est testée avant de passer à la suivante.
 - Le filtre par année porte sur l'année de l'opération. Une valeur inconnue est écartée
   dès qu'un critère porte sur sa colonne.
 - Les bornes sur le score (E12) fonctionneront dès que la colonne du score existera.
+
+## Onglet Entreprises
+
+- Le score est affiché « n.c. » et son filtre est désactivé tant qu'aucun modèle ne l'a
+  calculé ; l'histogramme des scores reste vide jusque-là.
+- Nuage croissance / marge : axes bornés à -100…200 % et -50…100 %, avec le nombre de
+  points hors cadre. Les points sont colorés par statut de cible en attendant le score.
+- Courbe des médianes : le nombre d'entreprises change d'une année à l'autre (peu en
+  2025), il est indiqué dans l'infobulle.
 
 ## Table des villes
 
