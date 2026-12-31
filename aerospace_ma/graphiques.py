@@ -21,8 +21,11 @@ INDICATEURS_EVOLUTION = {
 }
 """Indicateurs proposés pour la courbe des médianes."""
 
-RATIOS = {nom for nom in INDICATEURS_EVOLUTION if COLONNES_BASE[nom] in
-          ("marge_ebitda", "roic")}
+RATIOS = {
+    nom
+    for nom in INDICATEURS_EVOLUTION
+    if COLONNES_BASE[nom] in ("marge_ebitda", "roic")
+}
 """Indicateurs stockés en fractions et affichés en pourcentage."""
 
 LIMITES_CROISSANCE = (-100, 200)
@@ -81,7 +84,11 @@ def nuage(entreprises: pd.DataFrame) -> dict:
             "min": LIMITES_CROISSANCE[0],
             "max": LIMITES_CROISSANCE[1],
         },
-        "yAxis": {"name": "Marge (%)", "min": LIMITES_MARGE[0], "max": LIMITES_MARGE[1]},
+        "yAxis": {
+            "name": "Marge (%)",
+            "min": LIMITES_MARGE[0],
+            "max": LIMITES_MARGE[1],
+        },
         "series": [
             {
                 "name": nom,
@@ -172,8 +179,7 @@ def evolution_mediane(
         Les options du graphique.
     """
     choisis = indicateurs[
-        (indicateurs["indicateur"] == indicateur)
-        & indicateurs["id"].isin(identifiants)
+        (indicateurs["indicateur"] == indicateur) & indicateurs["id"].isin(identifiants)
     ]
     resume = choisis.groupby("annee")["valeur"].agg(["median", "size"])
     echelle = 100 if indicateur in RATIOS else 1

@@ -14,16 +14,13 @@ from aerospace_ma.donnees import Donnees
 from aerospace_ma.filtres import Filtres, filtrer
 from aerospace_ma.indicateurs import TRANCHES_TAILLE
 
-_MONTANT = (
-    'v => v === null ? "n.c." : Math.round(v).toLocaleString("fr-FR")'
-)
+_MONTANT = 'v => v === null ? "n.c." : Math.round(v).toLocaleString("fr-FR")'
 _POURCENT = (
     'v => v === null ? "n.c." : (100 * v).toLocaleString("fr-FR", '
     '{maximumFractionDigits: 1}) + " %"'
 )
 _RATIO = (
-    'v => v === null ? "n.c." : v.toLocaleString("fr-FR", '
-    "{maximumFractionDigits: 2})"
+    'v => v === null ? "n.c." : v.toLocaleString("fr-FR", {maximumFractionDigits: 2})'
 )
 _TEXTE = 'v => v === null ? "n.c." : v'
 
@@ -233,7 +230,9 @@ class OngletEntreprises:
         champs += [(c.set_value, []) for c in self.listes.values()]
         champs += [(c.set_value, None) for paire in self.bornes.values() for c in paire]
         champs += [
-            (c.set_value, False) for cases in self.cases.values() for c in cases.values()
+            (c.set_value, False)
+            for cases in self.cases.values()
+            for c in cases.values()
         ]
         for vider, valeur in champs:
             vider(valeur)
