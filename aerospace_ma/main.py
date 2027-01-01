@@ -7,7 +7,9 @@ Le point d'entrée ``aerospace-ma`` appelle la fonction :func:`run` de ce module
 from nicegui import ui
 
 from aerospace_ma.donnees import DOSSIER_DONNEES, Donnees, charger_donnees
+from aerospace_ma.onglet_carte import OngletCarte
 from aerospace_ma.onglet_entreprises import OngletEntreprises
+from aerospace_ma.panneau_filtres import PanneauFiltres
 
 TITRE = "M&A dans l'aérospatial italien"
 
@@ -31,16 +33,26 @@ def construire_interface(donnees: Donnees | None) -> None:
             for nom, icone in ONGLETS.items():
                 ui.tab(nom, icon=icone)
 
-    with ui.tab_panels(onglets, value="Entreprises").classes("w-full"):
-        with ui.tab_panel("Carte"):
-            ui.label("Carte à venir")
-        with ui.tab_panel("Entreprises"):
-            if donnees is None:
-                ui.label(f"Aucun CSV trouvé dans {DOSSIER_DONNEES.resolve()}")
-            else:
-                OngletEntreprises(donnees)
-        with ui.tab_panel("Modèle"):
-            ui.label("Modèle à venir")
+    with ui.row().classes("w-full no-wrap items-start"):
+        panneau = None
+        if donnees is not None:
+            with ui.card().classes("w-72 shrink-0") as carte_filtres:
+                panneau = PanneauFiltres(donnees.entreprises)
+            carte_filtres.bind_visibility_from(
+                onglets, "value", lambda nom: nom != "Modèle"
+            )
+        with ui.tab_panels(onglets, value="Carte").classes("grow min-w-0"):
+            for nom, onglet in (
+                ("Carte", OngletCarte),
+                ("Entreprises", OngletEntreprises),
+            ):
+                with ui.tab_panel(nom):
+                    if donnees is None or panneau is None:
+                        ui.label(f"Aucun CSV trouvé dans {DOSSIER_DONNEES.resolve()}")
+                    else:
+                        onglet(donnees, panneau)
+            with ui.tab_panel("Modèle"):
+                ui.label("Modèle à venir")
 
 
 def run(native: bool = True, reload: bool = False) -> None:

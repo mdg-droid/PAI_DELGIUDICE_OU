@@ -1,18 +1,15 @@
-"""Onglet « Entreprises » : filtres, liste triable et graphiques (E6 à E8, E12 à E14).
+"""Onglet « Entreprises » : liste triable et graphiques (E6 et E8).
 
-Les calculs sont dans :mod:`aerospace_ma.filtres` et
+Les calculs sont dans
 :mod:`aerospace_ma.graphiques` ; ce module ne fait que l'affichage.
 """
-
-from collections.abc import Callable, Mapping
 
 import pandas as pd
 from nicegui import ui
 
 from aerospace_ma import graphiques
 from aerospace_ma.donnees import Donnees
-from aerospace_ma.filtres import Filtres, filtrer
-from aerospace_ma.indicateurs import TRANCHES_TAILLE
+from aerospace_ma.panneau_filtres import PanneauFiltres
 
 _MONTANT = 'v => v === null ? "n.c." : Math.round(v).toLocaleString("fr-FR")'
 _POURCENT = (
@@ -41,14 +38,6 @@ COLONNES_LISTE = {
 }
 """Colonnes de la liste (E6) : titre et mise en forme JavaScript."""
 
-COLONNES_BORNES = {
-    "chiffre_affaires": ("CA (M€)", 1e6),
-    "ebitda": ("EBITDA (M€)", 1e6),
-    "score": ("Score (%)", 0.01),
-    "annee_operation": ("Année de l'opération", 1),
-}
-"""Filtres numériques (E12) : titre et valeur d'une unité saisie."""
-
 
 def preparer_lignes(entreprises: pd.DataFrame) -> list[dict[str, object]]:
     """Convertit les entreprises en lignes affichables par ``ui.table``.
@@ -67,93 +56,19 @@ def preparer_lignes(entreprises: pd.DataFrame) -> list[dict[str, object]]:
     return [dict(zip(colonnes, ligne)) for ligne in propres.values.tolist()]
 
 
-def construire_filtres(
-    bornes: Mapping[str, tuple[float | None, float | None]],
-    textes: Mapping[str, str | None],
-    choix: Mapping[str, object],
-) -> Filtres:
-    """Traduit les valeurs saisies dans le panneau en critères.
-
-    Args:
-        bornes: par colonne, les bornes dans l'unité affichée.
-        textes: par colonne, le texte saisi.
-        choix: par colonne, les valeurs cochées ou sélectionnées.
-
-    Returns:
-        Les critères, sans les champs laissés vides.
-    """
-    criteres = Filtres()
-    for colonne, (basse, haute) in bornes.items():
-        unite = COLONNES_BORNES[colonne][1]
-        if basse is not None or haute is not None:
-            criteres.bornes[colonne] = (
-                None if basse is None else basse * unite,
-                None if haute is None else haute * unite,
-            )
-    criteres.textes = {c: t for c, t in textes.items() if t}
-    criteres.choix = {c: set(v) for c, v in choix.items() if isinstance(v, list) and v}
-    return criteres
-
-
 class OngletEntreprises:
     """Construit l'onglet et le met à jour quand un filtre change."""
 
-    def __init__(self, donnees: Donnees) -> None:
+    def __init__(self, donnees: Donnees, panneau: PanneauFiltres) -> None:
         self.donnees = donnees
-        self.bornes: dict[str, tuple[ui.number, ui.number]] = {}
-        self.textes: dict[str, ui.input] = {}
-        self.listes: dict[str, ui.select] = {}
-        self.cases: dict[str, dict[object, ui.checkbox]] = {}
-        with ui.row().classes("w-full no-wrap items-start"):
-            with ui.card().classes("w-72 shrink-0"):
-                self._panneau()
-            with ui.column().classes("grow min-w-0"):
-                self._contenu()
+        self.choisies = donnees.entreprises
+        self._contenu()
+        panneau.abonner(self.filtrer)
 
-    def _panneau(self) -> None:
-        """Panneau des filtres."""
-        entreprises = self.donnees.entreprises
-        ui.label("Filtres").classes("text-lg")
-        for colonne, titre in (("nom", "Nom contient"), ("ville", "Ville contient")):
-            self.textes[colonne] = ui.input(titre, on_change=self.actualiser).props(
-                "clearable debounce=300"
-            )
-        for colonne, titre in (
-            ("annee_operation", "Année de l'opération"),
-            ("ville", "Ville"),
-            ("region", "Région"),
-        ):
-            valeurs = sorted(entreprises[colonne].dropna().unique().tolist())
-            self.listes[colonne] = ui.select(
-                valeurs,
-                label=titre,
-                multiple=True,
-                with_input=True,
-                on_change=self.actualiser,
-            ).classes("w-full")
-        for colonne, (titre, _) in COLONNES_BORNES.items():
-            ui.label(titre).classes("text-sm mt-2")
-            with ui.row().classes("no-wrap"):
-                champs = tuple(
-                    ui.number(nom, on_change=self.actualiser)
-                    .props("clearable debounce=400")
-                    .classes("w-28")
-                    for nom in ("min", "max")
-                )
-            if colonne not in entreprises.columns:
-                for champ in champs:
-                    champ.disable()
-            self.bornes[colonne] = (champs[0], champs[1])
-        for colonne, titre, valeurs in (
-            ("cible", "Cible connue", {True: "Oui", False: "Non"}),
-            ("tranche_taille", "Taille", {t: t for t in TRANCHES_TAILLE}),
-        ):
-            ui.label(titre).classes("text-sm mt-2")
-            self.cases[colonne] = {
-                valeur: ui.checkbox(texte, on_change=self.actualiser)
-                for valeur, texte in valeurs.items()
-            }
-        ui.button("Réinitialiser", on_click=self.reinitialiser)
+    def filtrer(self, choisies: pd.DataFrame) -> None:
+        """Reçoit les entreprises retenues par le panneau."""
+        self.choisies = choisies
+        self.actualiser()
 
     def _contenu(self) -> None:
         """Liste et graphiques."""
@@ -187,24 +102,10 @@ class OngletEntreprises:
                     on_change=self.actualiser,
                 ).classes("w-64")
                 self.graphiques.append(ui.echart({}).classes("w-full h-80"))
-        self.actualiser()
-
-    def filtres(self) -> Filtres:
-        """Lit les critères du panneau."""
-        choix: dict[str, object] = {c: liste.value for c, liste in self.listes.items()}
-        for colonne, cases in self.cases.items():
-            choix[colonne] = [v for v, case in cases.items() if case.value]
-        return construire_filtres(
-            {c: (bas.value, haut.value) for c, (bas, haut) in self.bornes.items()},
-            {c: champ.value for c, champ in self.textes.items()},
-            choix,
-        )
 
     def actualiser(self) -> None:
-        """Applique les filtres à la liste et aux graphiques."""
-        if not hasattr(self, "indicateur"):
-            return
-        choisies = filtrer(self.donnees.entreprises, self.filtres())
+        """Met à jour la liste et les graphiques."""
+        choisies = self.choisies
         self.compteur.text = (
             f"{len(choisies)} entreprises sur {len(self.donnees.entreprises)}"
         )
@@ -222,17 +123,3 @@ class OngletEntreprises:
             graphique.options.clear()
             graphique.options.update(nouvelles)
             graphique.update()
-
-    def reinitialiser(self) -> None:
-        """Vide tous les champs du panneau."""
-        champs: list[tuple[Callable[[object], object], object]] = []
-        champs += [(c.set_value, "") for c in self.textes.values()]
-        champs += [(c.set_value, []) for c in self.listes.values()]
-        champs += [(c.set_value, None) for paire in self.bornes.values() for c in paire]
-        champs += [
-            (c.set_value, False)
-            for cases in self.cases.values()
-            for c in cases.values()
-        ]
-        for vider, valeur in champs:
-            vider(valeur)

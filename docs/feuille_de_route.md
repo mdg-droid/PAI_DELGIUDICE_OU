@@ -9,7 +9,7 @@ Une étape par jour. Chaque étape est testée avant de passer à la suivante.
 | Mar. 29/12 | Table locale ville / coordonnées / région, contrôle des doublons | E2, E7 (préparation) | Fait |
 | Mer. 30/12 | Indicateurs dérivés et filtres, sans interface | E7, E12, E13, E14 | Fait |
 | Jeu. 31/12 | Onglet Entreprises : liste triable, filtres, graphiques | E6, E7, E8 | Fait, sauf le score |
-| Ven. 01/01 | Onglet Carte : bulles, curseur d'année, recherche, classement | E2, E3, E4, E5 | À faire |
+| Ven. 01/01 | Onglet Carte : bulles, curseur d'année, recherche, classement | E2, E3, E4, E5 | Fait, sauf score et SHAP |
 | Sam. 02/01 | Onglet Modèle : régression logistique, XGBoost, courbes, saisie | E9, E10 | À faire |
 | Dim. 03/01 | Score dans la liste et la carte, explications SHAP | E2, E4, E6, E8, E11 | À faire |
 | Lun. 04/01 | Exports, documentation, vérification de E1 à E15 | E15 | À faire |
@@ -57,6 +57,18 @@ Une étape par jour. Chaque étape est testée avant de passer à la suivante.
   points hors cadre. Les points sont colorés par statut de cible en attendant le score.
 - Courbe des médianes : le nombre d'entreprises change d'une année à l'autre (peu en
   2025), il est indiqué dans l'infobulle.
+
+## Onglet Carte
+
+- Le fond de carte est un contour local (`aerospace_ma/italie.json`), tiré de Natural
+  Earth (domaine public) via le paquet npm `world-atlas` (licence ISC), reconstruit avec
+  `outils/construire_contour.py`. Aucun service externe n'est appelé.
+- Les entreprises d'une même ville sont réparties en spirale autour de son centre :
+  leur position exacte dans la ville n'a pas de signification.
+- La taille des bulles suit le chiffre d'affaires sur une échelle logarithmique.
+- La base ne contient pas le montant des opérations : le classement (E5) utilise le
+  chiffre d'affaires de l'entreprise rachetée.
+- Les filtres sont communs à la carte et à la liste.
 
 ## Table des villes
 

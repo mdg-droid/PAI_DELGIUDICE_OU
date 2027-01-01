@@ -74,7 +74,11 @@ def nuage(entreprises: pd.DataFrame) -> dict:
             "text": "Croissance du CA et marge d'EBITDA",
             "subtext": f"{(~dedans).sum()} point(s) hors cadre",
         },
-        "tooltip": {"formatter": "{b}<br/>{c} (croissance %, marge %)"},
+        # Le nom est déjà échappé : le formateur JavaScript ne le refait pas.
+        "tooltip": {
+            ":formatter": 'p => p.name + "<br/>Croissance : " + p.value[0] + " %"'
+            ' + "<br/>Marge : " + p.value[1] + " %"'
+        },
         "grid": {"top": 80, "bottom": 70},
         "legend": {"bottom": 0},
         "xAxis": {

@@ -2,7 +2,6 @@ import pandas as pd
 
 from aerospace_ma.onglet_entreprises import (
     COLONNES_LISTE,
-    construire_filtres,
     preparer_lignes,
 )
 
@@ -41,14 +40,3 @@ def test_preparer_lignes_remplace_les_valeurs_manquantes():
     assert ligne["annee_operation"] is None
     assert ligne["score"] is None
     assert ligne["cible"] == "Non"
-
-
-def test_construire_filtres_convertit_les_unites():
-    filtres = construire_filtres(
-        {"chiffre_affaires": (2, None), "score": (None, 50), "ebitda": (None, None)},
-        {"nom": "alfa", "ville": None},
-        {"region": [], "cible": [True]},
-    )
-    assert filtres.bornes == {"chiffre_affaires": (2e6, None), "score": (None, 0.5)}
-    assert filtres.textes == {"nom": "alfa"}
-    assert filtres.choix == {"cible": {True}}
