@@ -8,6 +8,8 @@ code. L'avancement est suivi dans [la feuille de route](docs/feuille_de_route.md
 
 ## Lancer l'application
 
+Sur macOS, XGBoost demande la bibliothèque OpenMP : `brew install libomp`.
+
 ```bash
 uv run aerospace-ma
 ```

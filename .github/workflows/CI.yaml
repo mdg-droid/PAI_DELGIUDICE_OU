@@ -26,6 +26,8 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Install OpenMP, required by XGBoost
+        run: brew install libomp
       - name: Install uv ⚡️
         uses: astral-sh/setup-uv@v5
         with:
@@ -47,6 +49,8 @@ jobs:
     steps:
       - name: "Checkout repository 🛎"
         uses: actions/checkout@v4
+      - name: Install OpenMP, required by XGBoost
+        run: brew install libomp
       - name: Install uv
         uses: astral-sh/setup-uv@v5
         with:

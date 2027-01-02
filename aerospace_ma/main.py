@@ -9,6 +9,7 @@ from nicegui import ui
 from aerospace_ma.donnees import DOSSIER_DONNEES, Donnees, charger_donnees
 from aerospace_ma.onglet_carte import OngletCarte
 from aerospace_ma.onglet_entreprises import OngletEntreprises
+from aerospace_ma.onglet_modele import OngletModele
 from aerospace_ma.panneau_filtres import PanneauFiltres
 
 TITRE = "M&A dans l'aérospatial italien"
@@ -52,7 +53,17 @@ def construire_interface(donnees: Donnees | None) -> None:
                     else:
                         onglet(donnees, panneau)
             with ui.tab_panel("Modèle"):
-                ui.label("Modèle à venir")
+                if donnees is None:
+                    ui.label(f"Aucun CSV trouvé dans {DOSSIER_DONNEES.resolve()}")
+                else:
+                    onglet_modele = OngletModele(donnees)
+
+                    def entrainer_si_ouvert() -> None:
+                        # L'entraînement prend quelques secondes : à la demande.
+                        if onglets.value == "Modèle" and not onglet_modele.resultats:
+                            onglet_modele.afficher()
+
+                    onglets.on_value_change(entrainer_si_ouvert)
 
 
 def run(native: bool = True, reload: bool = False) -> None:

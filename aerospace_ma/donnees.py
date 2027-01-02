@@ -204,12 +204,14 @@ def extraire_indicateurs(brut: pd.DataFrame) -> pd.DataFrame:
     morceaux = long["colonne"].astype("string").str.rsplit(" ", n=1, expand=True)
     return (
         long.assign(
-            indicateur=morceaux[0],
+            # Certains fichiers ont perdu le symbole « ∆ » à l'export : « (?WC) ».
+            indicateur=morceaux[0].str.replace("?", "∆", regex=False),
             annee=morceaux[1].astype("int64"),
             valeur=convertir_nombres(long["texte"]),
         )
         .loc[:, ["id", "indicateur", "annee", "valeur"]]
         .dropna(subset=["valeur"])
+        .drop_duplicates(["id", "indicateur", "annee"])
         .reset_index(drop=True)
     )
 
