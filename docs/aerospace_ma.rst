@@ -8,4 +8,4 @@ Functional API
    :recursive:
    :caption: API
 
-   templates_pai
+   aerospace_ma

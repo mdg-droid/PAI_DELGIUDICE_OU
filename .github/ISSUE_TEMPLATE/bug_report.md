@@ -16,7 +16,7 @@ Steps to reproduce the behavior:
 If possible, try to make the bug reproduction as small as possible
 
 ```python
-from templates_pai import function
+from aerospace_ma import function
 
 function()
 ```

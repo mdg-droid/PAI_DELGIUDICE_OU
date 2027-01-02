@@ -16,9 +16,9 @@ import sys
 sys.path.insert(0, os.path.abspath(".."))
 
 # -- Project information -----------------------------------------------------
-project = "Templates Pai"
-author = "Mohan DEL GIUDICE"
-copyright = "2025, Mohan DEL GIUDICE"
+project = "Aerospace M&A"
+author = "Mohan DEL GIUDICE, Yangxufeng OU"
+copyright = "2026, Mohan DEL GIUDICE, Yangxufeng OU"
 
 # -- Options for HTML output -------------------------------------------------
 
@@ -31,7 +31,7 @@ html_logo = "_static/logo_supop.jpg"
 html_theme_options = {
     "navbar_align": "left",
     "logo": {
-        "text": "Templates Pai documentation",
+        "text": "Aerospace M&A documentation",
     },
     "external_links": [
         {
@@ -42,7 +42,7 @@ html_theme_options = {
     "icon_links": [
         {
             "name": "GitHub",
-            "url": "https://github.com/ClementPinard/supop-pai-cookiecuttter-template",
+            "url": "https://github.com/mdg-droid/PAI_DELGIUDICE_OU",
             "icon": "fa-brands fa-github",
             "type": "fontawesome",
         },

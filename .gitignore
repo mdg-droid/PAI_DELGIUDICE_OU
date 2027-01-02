@@ -61,3 +61,11 @@ Thumbs.db
 
 # specific to this project
 jobs_dir/
+
+# Données DeepTree : ne jamais les publier (dépôt public)
+/data/*
+!/data/README.md
+
+# Fichiers générés
+.coverage
+docs/generated/

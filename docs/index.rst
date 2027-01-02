@@ -1,4 +1,4 @@
-Welcome to Templates Pai documentation!
+Welcome to Aerospace M&A documentation!
 ============================================================
 
 
@@ -6,7 +6,8 @@ Welcome to Templates Pai documentation!
    :maxdepth: 2
    :caption: Contents:
 
-   templates_pai
+   aerospace_ma
+   feuille_de_route
    notebooks
    readme
 

@@ -23,7 +23,7 @@ Example
 > The ideal solution would look like this
 >
 > ```python
-> from templates_pai import Dataset
+> from aerospace_ma import Dataset
 > my_dataset = Dataset()
 > my_dataset = my_dataset.resize(size=(220,220))
 > ```

@@ -1,69 +1,41 @@
-## Mohan et Yang
+# M&A dans l'aérospatial italien
 
-This project was started with [supopo-pai-cookiecutter-template](https://github.com/ClementPinard/supop-pai-cookiecuttter-template/tree/main)
+Projet PAI 2026-2027 de Mohan DEL GIUDICE et Yangxufeng OU.
 
-## How to run
+Logiciel pour explorer environ 1800 entreprises italiennes de l'aérospatial et de la
+défense, et estimer leur probabilité d'être rachetées ou fusionnées, sans écrire de
+code. L'avancement est suivi dans [la feuille de route](docs/feuille_de_route.md).
 
-⚠️ Chose one of the two method below, and remove the other one.
+## Lancer l'application
 
-### How to run with NiceGUI
+Sur macOS, XGBoost demande la bibliothèque OpenMP : `brew install libomp`.
 
 ```bash
-uv run main_ng
+uv run aerospace-ma
 ```
 
-You can also run in development mode, which will reload the interface when it see code
-changes.
+En développement, dans le navigateur et avec rechargement automatique :
 
 ```bash
-uv run python templates_pai/main_nicegui.py
+uv run python aerospace_ma/main.py
 ```
 
-### How to run with PySide
+## Données
+
+Les CSV DeepTree se placent dans le dossier `data/`. Ils ne sont pas publiés.
+
+La table des communes `aerospace_ma/villes.csv` vient de l'ISTAT (CC BY 3.0 IT) et de
+[GeoNames](https://www.geonames.org) (CC BY 4.0).
+
+## Développement
 
 ```bash
-uv run main_qt
+uv sync                                                  # installer
+uv run coverage run -m pytest -v                         # tests
+uvx pre-commit run -a                                    # format et lint
+uvx pyright aerospace_ma --pythonpath .venv/bin/python   # types
+cd docs && uv run make html                              # documentation
 ```
 
-## Development
-
-### How to run pre-commit
-
-```bash
-uvx pre-commit run -a
-```
-
-Alternatively, you can install it so that it runs before every commit :
-
-```bash
-uvx pre-commit install
-```
-
-### How to run tests
-
-```bash
-uv sync --group test
-uv run coverage run -m pytest -v
-```
-
-### How to run type checking
-
-```bash
-uvx pyright templates_pai --pythonpath .venv/bin/python
-```
-
-### How to build docs
-
-```bash
-uv sync --group docs
-cd docs && uv run make html
-```
-
-#### How to run autobuild for docs
-
-```bash
-uv sync --group docs
-cd docs && make livehtml
-
-
-
+Projet créé avec
+[supop-pai-cookiecutter-template](https://github.com/ClementPinard/supop-pai-cookiecuttter-template).
